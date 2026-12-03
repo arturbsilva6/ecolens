@@ -11,6 +11,7 @@ import '../community/sighting_form_screen.dart';
 import '../../data/identification_history_repository.dart';
 import '../../models/species_model.dart';
 import '../species/species_detail_screen.dart';
+import '../../widgets/eco_hint.dart';
 
 /// Resultado preliminar: a IA sugere um nome, mas não confirma a espécie.
 class IdentificationResultScreen extends StatelessWidget {
@@ -124,8 +125,12 @@ class IdentificationResultScreen extends StatelessWidget {
                       aspectRatio: 16 / 11,
                       child: imageBytes == null || imageBytes!.isEmpty
                           ? const Center(
-                              child: Text(
-                                'Foto original indisponível. Você pode selecionar uma foto válida no formulário da comunidade.',
+                              child: Padding(
+                                padding: EdgeInsets.all(16),
+                                child: Text(
+                                  'Foto original indisponível. Você pode selecionar uma foto válida no formulário da comunidade.',
+                                  textAlign: TextAlign.center,
+                                ),
                               ),
                             )
                           : Image.memory(
@@ -227,8 +232,10 @@ class IdentificationResultScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   if (isDemonstration)
-                    const Text(
-                      'Resultado demonstrativo: não pode ser compartilhado como identificação real.',
+                    const EcoHint(
+                      icon: Icons.science_outlined,
+                      padding: EdgeInsets.zero,
+                      message: 'Resultado demonstrativo: não pode ser compartilhado como identificação real.',
                     )
                   else
                     _ShareCommunityButton(
@@ -462,9 +469,12 @@ class _SaveHistoryButtonState extends State<_SaveHistoryButton> {
                 _saved ? 'Salvo no histórico' : 'Salvar no histórico',
               ),
             ),
-            const Text(
-              'Salva somente a data, o nome sugerido e a explicação '
-              'no dispositivo. A fotografia não é armazenada.',
+            const EcoHint(
+              icon: Icons.phone_android,
+              padding: EdgeInsets.fromLTRB(12, 0, 12, 4),
+              message:
+                  'Salva somente a data, o nome sugerido e a explicação '
+                  'no dispositivo. A fotografia não é armazenada.',
             ),
           ],
         ),
@@ -529,18 +539,36 @@ class _ShareCommunityButtonState extends State<_ShareCommunityButton> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      OutlinedButton.icon(
-        onPressed: _opening ? null : _open,
-        icon: const Icon(Icons.share_outlined),
-        label: const Text('Compartilhar na comunidade'),
+  Widget build(BuildContext context) => Card(
+    margin: EdgeInsets.zero,
+    child: Padding(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextButton.icon(
+            onPressed: _opening ? null : _open,
+            icon: const Icon(Icons.share_outlined),
+            label: const Text('Compartilhar na comunidade'),
+          ),
+          const EcoHint(
+            icon: Icons.edit_note,
+            padding: EdgeInsets.fromLTRB(12, 0, 12, 4),
+            message: 'Abre um formulário revisável. Compartilhar não publica automaticamente nem salva fotos no histórico.',
+          ),
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  _error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+            ),
+        ],
       ),
-      const Text(
-        'Abre um formulário revisável. Compartilhar não publica automaticamente nem salva fotos no histórico.',
-      ),
-      if (_error != null) Semantics(liveRegion: true, child: Text(_error!)),
-    ],
+    ),
   );
 }

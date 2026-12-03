@@ -195,7 +195,16 @@ class _EcoLensAppState extends State<EcoLensApp> {
                     excluding: _showIntro,
                     child: AccountNavigationScope(
                       openAccount: _openProfile,
-                      child: child!,
+                      // No Android 15+ o app desenha atrás da barra de
+                      // navegação (edge-to-edge). Várias telas não tinham
+                      // SafeArea, e o último item ficava sob os botões do
+                      // sistema. Este recuo vale para todas as telas, folhas
+                      // e diálogos; as telas que já tinham SafeArea não
+                      // recebem recuo em dobro.
+                      child: ColoredBox(
+                        color: Theme.of(context).scaffoldBackgroundColor,
+                        child: SafeArea(top: false, child: child!),
+                      ),
                     ),
                   ),
                   if (_showIntro)

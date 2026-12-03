@@ -5,6 +5,7 @@ import '../../widgets/auth/account_security_section.dart';
 import '../settings/privacy_policy_screen.dart';
 import 'public_profile_screen.dart';
 import '../../widgets/result_dialog.dart';
+import '../../widgets/eco_hint.dart';
 import '../../widgets/eco_spinner.dart';
 
 enum _AccessForm { guest, login, register, requestReset }
@@ -301,8 +302,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         style: Theme.of(context).textTheme.headlineSmall,
                       ),
                       const SizedBox(height: 12),
-                      const Text(
-                        'Favoritos e histórico são dados deste dispositivo e não são sincronizados com sua conta.',
+                      const EcoHint(
+                        icon: Icons.phone_android,
+                        padding: EdgeInsets.zero,
+                        message: 'Favoritos e histórico são dados deste dispositivo e não são sincronizados com sua conta.',
                       ),
                     ],
                     if (_auth.busy)

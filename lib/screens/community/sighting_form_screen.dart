@@ -16,6 +16,7 @@ import 'sighting_detail_screen.dart';
 import '../../services/community_photo_service.dart';
 import 'community_widgets.dart';
 import '../../widgets/camera_notice.dart';
+import '../../widgets/eco_hint.dart';
 import '../../widgets/eco_spinner.dart';
 
 class SightingFormScreen extends StatefulWidget {
@@ -363,43 +364,64 @@ class _SightingFormScreenState extends State<SightingFormScreen> {
           child: Form(
             key: _form,
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
-                const Text(
-                  'Publicação visível a todos. Não inclua pessoas, placas, endereços, e-mail ou outros dados privados na foto ou nas observações. Os metadados da foto são removidos antes do envio.',
+                const CommunityNotice(
+                  icon: Icons.public,
+                  title: 'Publicação visível a todos',
+                  message: 'Não inclua pessoas, placas, endereços, e-mail ou outros dados privados na foto ou nas observações. Os metadados da foto são removidos antes do envio.',
                 ),
-                if (_keepsLoginDraft)
-                  const Text(
-                    'Revise a sugestão não verificada, a data e o município. Nada será publicado ao entrar na conta. Antes do login, foto e campos são salvos temporariamente neste dispositivo para recuperar o formulário se o Android encerrar o app (até 24 horas).',
+                if (_keepsLoginDraft) ...[
+                  const SizedBox(height: 12),
+                  const CommunityNotice(
+                    icon: Icons.fact_check_outlined,
+                    title: 'Revise antes de publicar',
+                    message: 'Confira a sugestão não verificada, a data e o município. Nada será publicado ao entrar na conta. Antes do login, foto e campos ficam salvos neste dispositivo por até 24 horas, caso o Android feche o app.',
                   ),
-                const SizedBox(height: 16),
-                if (_photo != null)
-                  Image.memory(
-                    _photo!,
-                    height: 180,
-                    semanticLabel: 'Foto selecionada',
-                  ),
-                if (widget.sighting == null)
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      OutlinedButton.icon(
-                        onPressed: _busy
-                            ? null
-                            : () => _pick(ImageSource.camera),
-                        icon: const Icon(Icons.camera_alt),
-                        label: const Text('Câmera'),
+                ],
+                const SizedBox(height: 24),
+                const CommunitySectionLabel('Foto'),
+                if (_photo != null) ...[
+                  Center(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Image.memory(
+                        _photo!,
+                        height: 220,
+                        fit: BoxFit.contain,
+                        semanticLabel: 'Foto selecionada',
                       ),
-                      OutlinedButton.icon(
-                        onPressed: _busy
-                            ? null
-                            : () => _pick(ImageSource.gallery),
-                        icon: const Icon(Icons.photo),
-                        label: const Text('Galeria'),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                if (widget.sighting == null)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: _busy
+                              ? null
+                              : () => _pick(ImageSource.camera),
+                          icon: const Icon(Icons.camera_alt),
+                          label: const Text('Câmera'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: _busy
+                              ? null
+                              : () => _pick(ImageSource.gallery),
+                          icon: const Icon(Icons.photo),
+                          label: const Text('Galeria'),
+                        ),
                       ),
                     ],
                   ),
-                TextButton.icon(
+                const SizedBox(height: 24),
+                const CommunitySectionLabel('Quando e onde'),
+                OutlinedButton.icon(
                   onPressed: _busy
                       ? null
                       : () async {
@@ -424,16 +446,20 @@ class _SightingFormScreenState extends State<SightingFormScreen> {
                   ),
                 ),
                 if (_date == null)
-                  TextButton(
-                    onPressed: _busy
-                        ? null
-                        : () => setState(() {
-                            _date = DateTime.now();
-                            _dirty = true;
-                          }),
-                    child: const Text('Usar hoje como data do avistamento'),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                      onPressed: _busy
+                          ? null
+                          : () => setState(() {
+                              _date = DateTime.now();
+                              _dirty = true;
+                            }),
+                      child: const Text('Usar hoje como data do avistamento'),
+                    ),
                   ),
-                OutlinedButton(
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
                   onPressed: _busy
                       ? null
                       : () async {
@@ -448,12 +474,17 @@ class _SightingFormScreenState extends State<SightingFormScreen> {
                             });
                           }
                         },
-                  child: Text(
+                  icon: const Icon(Icons.location_city_outlined),
+                  label: Text(
                     municipality?.label ?? 'Selecionar município/UF (SP)',
                   ),
                 ),
-                const Text(municipalPrecision),
-                const SizedBox(height: 16),
+                const EcoHint(
+                  icon: Icons.lock_outline,
+                  message: municipalPrecision,
+                ),
+                const SizedBox(height: 24),
+                const CommunitySectionLabel('Identificação'),
                 DropdownButtonFormField<IdentificationOrigin>(
                   key: ValueKey(_origin),
                   initialValue: _origin,
@@ -482,7 +513,8 @@ class _SightingFormScreenState extends State<SightingFormScreen> {
                           _dirty = true;
                         }),
                 ),
-                if (_origin != IdentificationOrigin.unknown)
+                if (_origin != IdentificationOrigin.unknown) ...[
+                  const SizedBox(height: 16),
                   TextFormField(
                     controller: _species,
                     onChanged: (_) => setState(() {
@@ -502,9 +534,12 @@ class _SightingFormScreenState extends State<SightingFormScreen> {
                         ? 'Informe a hipótese ou escolha espécie não identificada.'
                         : null,
                   ),
-                const Text(
-                  'Identificações informadas e sugestões de IA não são confirmação científica. Não use este registro para avaliar segurança ou risco.',
+                ],
+                const EcoHint(
+                  icon: Icons.info_outline,
+                  message: 'Identificações informadas e sugestões de IA não são confirmação científica. Não use este registro para avaliar segurança ou risco.',
                 ),
+                const SizedBox(height: 24),
                 TextFormField(
                   controller: _notes,
                   onChanged: (_) => setState(() {
@@ -516,24 +551,43 @@ class _SightingFormScreenState extends State<SightingFormScreen> {
                   maxLines: 8,
                   decoration: const InputDecoration(
                     labelText: 'Observações (opcional)',
+                    alignLabelWithHint: true,
                   ),
                 ),
-                if (_error != null)
-                  Semantics(liveRegion: true, child: Text(_error!)),
-                if (_checkRecords)
-                  TextButton(
-                    onPressed: () => Navigator.push<void>(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => CommunityScreen(
-                          repository: widget.repository,
-                          initialMine: true,
-                        ),
+                if (_error != null) ...[
+                  const SizedBox(height: 8),
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      _error!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
                       ),
                     ),
-                    child: const Text('Conferir Meus registros'),
                   ),
-                if (_busy) const Center(child: EcoSpinner()),
+                ],
+                if (_checkRecords)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                      onPressed: () => Navigator.push<void>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => CommunityScreen(
+                            repository: widget.repository,
+                            initialMine: true,
+                          ),
+                        ),
+                      ),
+                      child: const Text('Conferir Meus registros'),
+                    ),
+                  ),
+                if (_busy)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    child: Center(child: EcoSpinner()),
+                  ),
+                const SizedBox(height: 16),
                 FilledButton(
                   onPressed: _busy || _checkRecords ? null : _save,
                   child: Text(
@@ -553,11 +607,15 @@ class _SightingFormScreenState extends State<SightingFormScreen> {
         appBar: AppBar(title: const Text('Avistamento publicado')),
         body: SafeArea(
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
-              const Text(
-                'Publicação confirmada. A identificação continua não verificada cientificamente.',
+              const CommunityNotice(
+                icon: Icons.check_circle_outline,
+                title: 'Publicação confirmada',
+                message:
+                    'A identificação continua não verificada cientificamente.',
               ),
+              const SizedBox(height: 24),
               FilledButton(
                 onPressed: () => Navigator.push<void>(
                   context,
@@ -572,6 +630,7 @@ class _SightingFormScreenState extends State<SightingFormScreen> {
                 ),
                 child: const Text('Ver avistamento publicado'),
               ),
+              const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: () => Navigator.push<void>(
                   context,
@@ -582,6 +641,7 @@ class _SightingFormScreenState extends State<SightingFormScreen> {
                 ),
                 child: const Text('Ver comunidade'),
               ),
+              const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: () => Navigator.push<void>(
                   context,
@@ -596,6 +656,7 @@ class _SightingFormScreenState extends State<SightingFormScreen> {
                 ),
                 child: const Text('Ver no mapa'),
               ),
+              const SizedBox(height: 8),
               TextButton(
                 onPressed: () => Navigator.pop(context, true),
                 child: const Text('Concluir'),
