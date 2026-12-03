@@ -1,8 +1,9 @@
 name: Publicar APK — EcoLens
 
-# Cria uma tag v* para gerar o APK e publicar a release com o arquivo
-# EcoLens.apk. O QR code de download aponta para
-# releases/latest/download/EcoLens.apk, então o nome do arquivo não muda.
+# Gera o APK e publica a release com o arquivo EcoLens.apk. Rode pela aba
+# Actions (Publicar APK — EcoLens → Run workflow) ou crie uma tag v*.
+# O QR code de download aponta para releases/latest/download/EcoLens.apk,
+# então o nome do arquivo não muda.
 #
 # Sem android/key.properties no GitHub, o APK sai assinado com a chave de
 # debug. Para trocar pela chave oficial, gere o APK no PC com o .jks e
@@ -11,6 +12,13 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Versão da release (cria a tag se ela não existir)
+        required: true
+        default: v1.0
+        type: string
 
 permissions:
   contents: write
@@ -44,7 +52,7 @@ jobs:
       - name: Publicar release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           cat > notas.md <<'NOTAS'
           Aplicativo EcoLens para Android, versão do Trabalho de Graduação (Fatec São Roque).
@@ -58,4 +66,5 @@ jobs:
           gh release create "$TAG" EcoLens.apk \
             --title "EcoLens $TAG" \
             --notes-file notas.md \
+            --target "$GITHUB_SHA" \
             --latest
