@@ -1,0 +1,61 @@
+name: Publicar APK — EcoLens
+
+# Cria uma tag v* para gerar o APK e publicar a release com o arquivo
+# EcoLens.apk. O QR code de download aponta para
+# releases/latest/download/EcoLens.apk, então o nome do arquivo não muda.
+#
+# Sem android/key.properties no GitHub, o APK sai assinado com a chave de
+# debug. Para trocar pela chave oficial, gere o APK no PC com o .jks e
+# substitua o arquivo na release (veja docs/release-signing.md).
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Compilar e publicar APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Instalar Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: '3.47.7'
+          cache: true
+
+      - name: Usar Java 17
+        run: echo "JAVA_HOME=${JAVA_HOME_17_X64}" >> "$GITHUB_ENV"
+
+      - name: Compilar APK de release
+        run: |
+          flutter pub get
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk EcoLens.apk
+
+      - name: Publicar release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cat > notas.md <<'NOTAS'
+          Aplicativo EcoLens para Android, versão do Trabalho de Graduação (Fatec São Roque).
+
+          **Como instalar:** baixe o arquivo `EcoLens.apk` no celular, abra e permita a instalação de apps desta fonte quando o Android pedir.
+
+          O que o app faz: sugere a espécie pela foto (com internet), mostra fichas de 66 espécies de São Roque e região com nível de risco e primeiros socorros, e o botão SOS abre o discador do SAMU, dos Bombeiros, da Guarda Civil e dos órgãos ambientais. Com o catálogo carregado uma vez, as fichas abrem sem internet.
+
+          A identificação por IA é uma sugestão e pode errar. Em caso de picada, mordida ou intoxicação, ligue 192 (SAMU).
+          NOTAS
+          gh release create "$TAG" EcoLens.apk \
+            --title "EcoLens $TAG" \
+            --notes-file notas.md \
+            --latest
