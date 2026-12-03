@@ -235,8 +235,7 @@ class IdentificationResultScreen extends StatelessWidget {
                     const EcoHint(
                       icon: Icons.science_outlined,
                       padding: EdgeInsets.zero,
-                      message:
-                          'Resultado demonstrativo: não pode ser compartilhado como identificação real.',
+                      message: 'Resultado demonstrativo: não pode ser compartilhado como identificação real.',
                     )
                   else
                     _ShareCommunityButton(
@@ -546,8 +545,7 @@ class _ShareCommunityButtonState extends State<_ShareCommunityButton> {
         label: const Text('Compartilhar na comunidade'),
       ),
       const EcoHint(
-        message:
-            'Abre um formulário revisável. Compartilhar não publica automaticamente nem salva fotos no histórico.',
+        message: 'Abre um formulário revisável. Compartilhar não publica automaticamente nem salva fotos no histórico.',
       ),
       if (_error != null)
         Padding(

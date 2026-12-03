@@ -305,8 +305,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       const EcoHint(
                         icon: Icons.phone_android,
                         padding: EdgeInsets.zero,
-                        message:
-                            'Favoritos e histórico são dados deste dispositivo e não são sincronizados com sua conta.',
+                        message: 'Favoritos e histórico são dados deste dispositivo e não são sincronizados com sua conta.',
                       ),
                     ],
                     if (_auth.busy)

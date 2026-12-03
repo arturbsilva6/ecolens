@@ -369,16 +369,14 @@ class _SightingFormScreenState extends State<SightingFormScreen> {
                 const CommunityNotice(
                   icon: Icons.public,
                   title: 'Publicação visível a todos',
-                  message:
-                      'Não inclua pessoas, placas, endereços, e-mail ou outros dados privados na foto ou nas observações. Os metadados da foto são removidos antes do envio.',
+                  message: 'Não inclua pessoas, placas, endereços, e-mail ou outros dados privados na foto ou nas observações. Os metadados da foto são removidos antes do envio.',
                 ),
                 if (_keepsLoginDraft) ...[
                   const SizedBox(height: 12),
                   const CommunityNotice(
                     icon: Icons.fact_check_outlined,
                     title: 'Revise antes de publicar',
-                    message:
-                        'Confira a sugestão não verificada, a data e o município. Nada será publicado ao entrar na conta. Antes do login, foto e campos ficam salvos neste dispositivo por até 24 horas, caso o Android feche o app.',
+                    message: 'Confira a sugestão não verificada, a data e o município. Nada será publicado ao entrar na conta. Antes do login, foto e campos ficam salvos neste dispositivo por até 24 horas, caso o Android feche o app.',
                   ),
                 ],
                 const SizedBox(height: 24),
@@ -539,8 +537,7 @@ class _SightingFormScreenState extends State<SightingFormScreen> {
                 ],
                 const EcoHint(
                   icon: Icons.info_outline,
-                  message:
-                      'Identificações informadas e sugestões de IA não são confirmação científica. Não use este registro para avaliar segurança ou risco.',
+                  message: 'Identificações informadas e sugestões de IA não são confirmação científica. Não use este registro para avaliar segurança ou risco.',
                 ),
                 const SizedBox(height: 24),
                 TextFormField(
