@@ -145,10 +145,30 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                   ),
                 ],
                 if (_names.isEmpty && _error == null)
-                  const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Text(
-                      'Nenhum favorito ainda. Abra uma ficha no catálogo e toque no coração para adicionar uma espécie.',
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 48,
+                    ),
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.favorite_border,
+                          size: 48,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Nenhum favorito ainda. Abra uma ficha no catálogo e toque no coração para adicionar uma espécie.',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
+                        ),
+                      ],
                     ),
                   ),
                 for (final name in _names)
