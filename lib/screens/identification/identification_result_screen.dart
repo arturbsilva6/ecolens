@@ -469,9 +469,12 @@ class _SaveHistoryButtonState extends State<_SaveHistoryButton> {
                 _saved ? 'Salvo no histórico' : 'Salvar no histórico',
               ),
             ),
-            const Text(
-              'Salva somente a data, o nome sugerido e a explicação '
-              'no dispositivo. A fotografia não é armazenada.',
+            const EcoHint(
+              icon: Icons.phone_android,
+              padding: EdgeInsets.fromLTRB(12, 0, 12, 4),
+              message:
+                  'Salva somente a data, o nome sugerido e a explicação '
+                  'no dispositivo. A fotografia não é armazenada.',
             ),
           ],
         ),
@@ -536,28 +539,36 @@ class _ShareCommunityButtonState extends State<_ShareCommunityButton> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      OutlinedButton.icon(
-        onPressed: _opening ? null : _open,
-        icon: const Icon(Icons.share_outlined),
-        label: const Text('Compartilhar na comunidade'),
-      ),
-      const EcoHint(
-        message: 'Abre um formulário revisável. Compartilhar não publica automaticamente nem salva fotos no histórico.',
-      ),
-      if (_error != null)
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Semantics(
-            liveRegion: true,
-            child: Text(
-              _error!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
+  Widget build(BuildContext context) => Card(
+    margin: EdgeInsets.zero,
+    child: Padding(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextButton.icon(
+            onPressed: _opening ? null : _open,
+            icon: const Icon(Icons.share_outlined),
+            label: const Text('Compartilhar na comunidade'),
           ),
-        ),
-    ],
+          const EcoHint(
+            icon: Icons.edit_note,
+            padding: EdgeInsets.fromLTRB(12, 0, 12, 4),
+            message: 'Abre um formulário revisável. Compartilhar não publica automaticamente nem salva fotos no histórico.',
+          ),
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  _error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
   );
 }
